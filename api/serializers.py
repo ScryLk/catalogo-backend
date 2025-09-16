@@ -1,0 +1,57 @@
+from rest_framework import serializers
+from .models import User, Catalog, Team, TeamMember, TeamCatalog
+
+
+class UserSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=True, min_length=6)
+
+    class Meta:
+        model = User
+        fields = ("id", "name", "email", "plan", "created_at", "password")
+        read_only_fields = ("id", "created_at")
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        user = User(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+
+class CatalogSerializer(serializers.ModelSerializer):
+    owner_email = serializers.ReadOnlyField(source="owner.email")
+
+    class Meta:
+        model = Catalog
+        fields = ("id", "owner", "owner_email", "title", "config", "pdf_url", "updated_at")
+        read_only_fields = ("id", "updated_at")
+
+
+class TeamSerializer(serializers.ModelSerializer):
+    owner_email = serializers.ReadOnlyField(source="owner.email")
+
+    class Meta:
+        model = Team
+        fields = ("id", "owner", "owner_email", "name", "created_at")
+        read_only_fields = ("id", "created_at")
+
+
+class TeamMemberSerializer(serializers.ModelSerializer):
+    team_name = serializers.ReadOnlyField(source="team.name")
+    user_email = serializers.ReadOnlyField(source="user.email")
+
+    class Meta:
+        model = TeamMember
+        fields = ("id", "team", "team_name", "user", "user_email", "role", "joined_at")
+        read_only_fields = ("id", "joined_at")
+
+
+class TeamCatalogSerializer(serializers.ModelSerializer):
+    team_name = serializers.ReadOnlyField(source="team.name")
+    catalog_title = serializers.ReadOnlyField(source="catalog.title")
+    shared_by_email = serializers.ReadOnlyField(source="shared_by.email")
+
+    class Meta:
+        model = TeamCatalog
+        fields = ("id", "team", "team_name", "catalog", "catalog_title", "permissions", "shared_by", "shared_by_email")
+        read_only_fields = ("id",)

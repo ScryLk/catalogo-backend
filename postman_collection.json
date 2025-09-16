@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Catálogo SaaS API",
+    "_postman_id": "1c1a6a24-9f1e-4f52-9a0f-0c0d0c0a0a0a",
+    "description": "Coleção Postman para a API REST do SaaS de catálogos (Django + DRF + JWT)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - Obtain Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access) pm.environment.set('access_token', data.access);",
+                  "  if (data.refresh) pm.environment.set('refresh_token', data.refresh);",
+                  "  pm.test('Tokens recebidos', function () {",
+                  "    pm.expect(!!data.access).to.be.true;",
+                  "    pm.expect(!!data.refresh).to.be.true;",
+                  "  });",
+                  "} else {",
+                  "  pm.test('Falha no login', function () { pm.expect.fail('Status ' + pm.response.code); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "token", ""]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access) pm.environment.set('access_token', data.access);",
+                  "  pm.test('Access token renovado', function () {",
+                  "    pm.expect(!!data.access).to.be.true;",
+                  "  });",
+                  "} else {",
+                  "  pm.test('Falha no refresh', function () { pm.expect.fail('Status ' + pm.response.code); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "token", "refresh", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "auth": {
+        "type": "bearer",
+        "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ]
+      },
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Teste\",\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"plan\": \"free\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/users/", "host": ["{{base_url}}"], "path": ["api", "users", ""] }
+          }
+        },
+        {
+          "name": "Me - Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/api/users/me", "host": ["{{base_url}}"], "path": ["api", "users", "me"] }
+          }
+        },
+        {
+          "name": "Me - Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Novo Nome\",\n  \"plan\": \"pro\"\n}" },
+            "url": { "raw": "{{base_url}}/api/users/me", "host": ["{{base_url}}"], "path": ["api", "users", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogs",
+      "auth": {
+        "type": "bearer",
+        "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ]
+      },
+      "item": [
+        { "name": "List Catalogs", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/catalogs/", "host": ["{{base_url}}"], "path": ["api", "catalogs", ""] } } },
+        { "name": "Create Catalog", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Catálogo Exemplo\",\n  \"config\": {\n    \"theme\": \"light\"\n  },\n  \"pdf_url\": \"https://exemplo.com/cat.pdf\"\n}" }, "url": { "raw": "{{base_url}}/api/catalogs/", "host": ["{{base_url}}"], "path": ["api", "catalogs", ""] } } },
+        { "name": "Get Catalog by ID", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/catalogs/{{catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "catalogs", "{{catalog_id}}", ""] } } },
+        { "name": "Update Catalog", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Título Atualizado\"\n}" }, "url": { "raw": "{{base_url}}/api/catalogs/{{catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "catalogs", "{{catalog_id}}", ""] } } },
+        { "name": "Delete Catalog", "request": { "method": "DELETE", "header": [], "url": { "raw": "{{base_url}}/api/catalogs/{{catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "catalogs", "{{catalog_id}}", ""] } } }
+      ]
+    },
+    {
+      "name": "Teams",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ] },
+      "item": [
+        { "name": "List Teams", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/teams/", "host": ["{{base_url}}"], "path": ["api", "teams", ""] } } },
+        { "name": "Create Team", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Equipe Alpha\"\n}" }, "url": { "raw": "{{base_url}}/api/teams/", "host": ["{{base_url}}"], "path": ["api", "teams", ""] } } },
+        { "name": "Get Team by ID", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/teams/{{team_id}}/", "host": ["{{base_url}}"], "path": ["api", "teams", "{{team_id}}", ""] } } },
+        { "name": "Update Team", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Equipe Beta\"\n}" }, "url": { "raw": "{{base_url}}/api/teams/{{team_id}}/", "host": ["{{base_url}}"], "path": ["api", "teams", "{{team_id}}", ""] } } },
+        { "name": "Delete Team", "request": { "method": "DELETE", "header": [], "url": { "raw": "{{base_url}}/api/teams/{{team_id}}/", "host": ["{{base_url}}"], "path": ["api", "teams", "{{team_id}}", ""] } } },
+        { "name": "Add Member to Team", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"user\": \"{{user_id}}\",\n  \"role\": \"viewer\"\n}" }, "url": { "raw": "{{base_url}}/api/teams/{{team_id}}/add-member/", "host": ["{{base_url}}"], "path": ["api", "teams", "{{team_id}}", "add-member", ""] } } }
+      ]
+    },
+    {
+      "name": "Team Members",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ] },
+      "item": [
+        { "name": "List Team Members", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/team-members/", "host": ["{{base_url}}"], "path": ["api", "team-members", ""] } } },
+        { "name": "Create Team Member", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"team\": \"{{team_id}}\",\n  \"user\": \"{{user_id}}\",\n  \"role\": \"viewer\"\n}" }, "url": { "raw": "{{base_url}}/api/team-members/", "host": ["{{base_url}}"], "path": ["api", "team-members", ""] } } },
+        { "name": "Get Team Member by ID", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/team-members/{{team_member_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-members", "{{team_member_id}}", ""] } } },
+        { "name": "Update Team Member", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"role\": \"editor\"\n}" }, "url": { "raw": "{{base_url}}/api/team-members/{{team_member_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-members", "{{team_member_id}}", ""] } } },
+        { "name": "Delete Team Member", "request": { "method": "DELETE", "header": [], "url": { "raw": "{{base_url}}/api/team-members/{{team_member_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-members", "{{team_member_id}}", ""] } } }
+      ]
+    },
+    {
+      "name": "Team Catalogs",
+      "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{access_token}}", "type": "string" } ] },
+      "item": [
+        { "name": "List Team Catalogs", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/team-catalogs/", "host": ["{{base_url}}"], "path": ["api", "team-catalogs", ""] } } },
+        { "name": "Create Team Catalog", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"team\": \"{{team_id}}\",\n  \"catalog\": \"{{catalog_id}}\",\n  \"permissions\": \"view\"\n}" }, "url": { "raw": "{{base_url}}/api/team-catalogs/", "host": ["{{base_url}}"], "path": ["api", "team-catalogs", ""] } } },
+        { "name": "Get Team Catalog by ID", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/api/team-catalogs/{{team_catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-catalogs", "{{team_catalog_id}}", ""] } } },
+        { "name": "Update Team Catalog", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\n  \"permissions\": \"edit\"\n}" }, "url": { "raw": "{{base_url}}/api/team-catalogs/{{team_catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-catalogs", "{{team_catalog_id}}", ""] } } },
+        { "name": "Delete Team Catalog", "request": { "method": "DELETE", "header": [], "url": { "raw": "{{base_url}}/api/team-catalogs/{{team_catalog_id}}/", "host": ["{{base_url}}"], "path": ["api", "team-catalogs", "{{team_catalog_id}}", ""] } } }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "email", "value": "admin@example.com" },
+    { "key": "password", "value": "admin123" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "team_id", "value": "" },
+    { "key": "catalog_id", "value": "" },
+    { "key": "team_member_id", "value": "" },
+    { "key": "team_catalog_id", "value": "" }
+  ]
+}
