@@ -24,7 +24,7 @@ class CatalogSerializer(serializers.ModelSerializer):
     class Meta:
         model = Catalog
         fields = ("id", "owner", "owner_email", "title", "config", "pdf_url", "updated_at")
-        read_only_fields = ("id", "updated_at")
+        read_only_fields = ("id", "updated_at", "owner")
 
 
 class TeamSerializer(serializers.ModelSerializer):
@@ -33,7 +33,7 @@ class TeamSerializer(serializers.ModelSerializer):
     class Meta:
         model = Team
         fields = ("id", "owner", "owner_email", "name", "created_at")
-        read_only_fields = ("id", "created_at")
+        read_only_fields = ("id", "created_at", "owner")
 
 
 class TeamMemberSerializer(serializers.ModelSerializer):
@@ -54,4 +54,16 @@ class TeamCatalogSerializer(serializers.ModelSerializer):
     class Meta:
         model = TeamCatalog
         fields = ("id", "team", "team_name", "catalog", "catalog_title", "permissions", "shared_by", "shared_by_email")
-        read_only_fields = ("id",)
+        read_only_fields = ("id", "shared_by")
+
+
+class AddMemberInputSerializer(serializers.Serializer):
+    """Payload para adicionar integrante ao time por e-mail apenas."""
+    email = serializers.EmailField(required=True)
+    role = serializers.ChoiceField(choices=[c[0] for c in TeamMember.ROLE_CHOICES], required=False, default="viewer")
+
+    def validate(self, attrs):
+        email = attrs.get("email")
+        if not email:
+            raise serializers.ValidationError("Informe 'email'.")
+        return attrs

@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from datetime import timedelta
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Carregar .env local
@@ -179,11 +180,21 @@ SPECTACULAR_SETTINGS = {
     'AUTHENTICATION_WHITELIST': [],
 }
 
+# Válido apenas em desenvolvimento: aumenta o tempo de vida dos tokens JWT
+if DEBUG:
+    SIMPLE_JWT = {
+        'ACCESS_TOKEN_LIFETIME': timedelta(hours=12),  # padrão curto em prod; aqui 12h para dev
+        'REFRESH_TOKEN_LIFETIME': timedelta(days=30),  # 30 dias para dev
+    }
+
 # CORS para React (ajuste os domínios conforme necessário)
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL', 'true').lower() == 'true'
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'http://127.0.0.1:8081',
+    'http://127.0.0.1:8080',
+    'http://localhost:8081',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
 ]
