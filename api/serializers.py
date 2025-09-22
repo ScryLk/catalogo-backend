@@ -18,13 +18,34 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 
+class CatalogTeamLinkSerializer(serializers.ModelSerializer):
+    team_name = serializers.ReadOnlyField(source="team.name")
+
+    class Meta:
+        model = TeamCatalog
+        fields = ("id", "team", "team_name", "permissions")
+        read_only_fields = ("id",)
+
+
 class CatalogSerializer(serializers.ModelSerializer):
     owner_email = serializers.ReadOnlyField(source="owner.email")
+    # Permitir null no payload e normalizar abaixo
+    config = serializers.JSONField(required=False, allow_null=True)
+    pdf_url = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    team_links = CatalogTeamLinkSerializer(many=True, read_only=True)
 
     class Meta:
         model = Catalog
-        fields = ("id", "owner", "owner_email", "title", "config", "pdf_url", "updated_at")
-        read_only_fields = ("id", "updated_at", "owner")
+        fields = ("id", "owner", "owner_email", "title", "config", "pdf_url", "updated_at", "team_links")
+        read_only_fields = ("id", "updated_at", "owner", "team_links")
+
+    def validate(self, attrs):
+        # Normaliza valores nulos enviados pelo frontend
+        if attrs.get("config", None) is None:
+            attrs["config"] = {}
+        if attrs.get("pdf_url", None) is None:
+            attrs["pdf_url"] = ""
+        return attrs
 
 
 class TeamSerializer(serializers.ModelSerializer):
